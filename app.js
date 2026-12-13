@@ -7,6 +7,7 @@ const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120]; // days until next review, by s
 const TONES = ["̄", "́", "̌", "̀"];
 const $app = document.getElementById("app");
 
+LEVELS.sort((a, b) => a.id - b.id);
 const WORDS = [], WMAP = {};
 LEVELS.forEach(L => {
   L.words = L.words.map((a, i) => {
@@ -235,7 +236,10 @@ function homeView() {
       <div class="row">${learnedTotal() ? `<button class="btn" onclick="startPractice()">Extra practice</button>` : ""}
       ${p.leftInLevel ? `<button class="btn" onclick="startSession(true)">5 more words</button>` : ""}</div></div>`;
   }
-  const path = LEVELS.map(Lv => {
+  const curIdx = L ? LEVELS.indexOf(L) : LEVELS.length;
+  const shown = showAllLevels ? LEVELS : LEVELS.slice(curIdx, curIdx + 4);
+  const donePassed = LEVELS.slice(0, curIdx).length;
+  const path = (showAllLevels || !donePassed ? "" : `<button class="lvl-fold" onclick="toggleLevels()">✓ Levels 1–${donePassed} passed</button>`) + shown.map(Lv => {
     const passed = S.passed[Lv.id], open = unlocked(Lv), n = learnedIn(Lv), pct = Math.round(100 * n / Lv.words.length);
     const cls = passed ? "passed" : open ? "current" : "locked";
     const right = passed ? `<span class="badge ok">✓</span>` : open ? `<span class="pct">${pct}%</span>` : `<span class="badge">🔒</span>`;
@@ -245,8 +249,12 @@ function homeView() {
   return `<header class="top"><div class="logo">CHINACI</div><div class="logo-sub">${L ? `Level ${L.id} · ${L.title}` : "All levels complete"}</div></header>
     ${hero}
     <div class="stats"><div><b>${learnedTotal()}</b><span>words learned</span></div><div><b>${Object.keys(S.passed).length}/${LEVELS.length}</b><span>levels passed</span></div><div><b>${acc}</b><span>accuracy</span></div></div>
-    <h3 class="sec">Your path</h3><div class="path">${path}</div>`;
+    <h3 class="sec">Your path <small>${Object.keys(S.passed).length} of ${LEVELS.length} levels</small></h3><div class="path">${path}
+    ${LEVELS.length > 4 ? `<button class="lvl-fold" onclick="toggleLevels()">${showAllLevels ? "Show less" : `Show all ${LEVELS.length} levels`}</button>` : ""}</div>`;
 }
+
+let showAllLevels = false;
+function toggleLevels() { showAllLevels = !showAllLevels; render(); }
 
 // ---------- words list ----------
 function wordsView() {

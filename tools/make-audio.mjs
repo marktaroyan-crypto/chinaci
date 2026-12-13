@@ -2,7 +2,8 @@
 // Run from the chinaci folder:  node tools/make-audio.mjs
 import fs from "fs"; import vm from "vm"; import crypto from "crypto"; import { spawnSync } from "child_process";
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync("data.js", "utf8") + ";this.LEVELS=LEVELS;", ctx);
+const files = ["data.js", ...fs.readdirSync(".").filter(f => /^data-\d+-\d+\.js$/.test(f)).sort()];
+vm.runInContext(files.map(f => fs.readFileSync(f, "utf8")).join("\n") + ";this.LEVELS=LEVELS;", ctx);
 const texts = new Set(["你好，我叫马克。", "你好"]);
 for (const L of ctx.LEVELS) {
   for (const w of L.words) { texts.add(w[1].split("/")[0]); texts.add(w[4]); }
